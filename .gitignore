@@ -1,0 +1,15 @@
+# Maven
+/target/
+*.log
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Docker volumes locales
+mysql_data/

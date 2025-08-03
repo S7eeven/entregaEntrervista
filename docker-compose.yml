@@ -1,0 +1,42 @@
+version: '3.9'
+
+services:
+  mysql-db:
+    image: mysql:8
+    container_name: mysql-db
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./BaseDato.sql:/docker-entrypoint-initdb.d/BaseDato.sql
+
+  cliente-service:
+    build: ./springboot-entrevista
+    container_name: cliente-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/springbootentrevista
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+
+  cuenta-service:
+    build: ./springboot-entrevistaMOvimientoCuenta
+    container_name: cuenta-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql-db
+      - cliente-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/springbootentrevista
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+      CLIENTE_SERVICE_URL: http://cliente-service:8081
+
+volumes:
+  mysql_data:

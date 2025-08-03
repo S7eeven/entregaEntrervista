@@ -1,0 +1,270 @@
+{
+	"info": {
+		"_postman_id": "69a9dd89-ee7e-426f-bba5-a17510bf1a80",
+		"name": "MiEntrevista",
+		"description": "### Endpoints para probar flujos CRUD y operaciones bancarias\n\nA continuación se describen los endpoints disponibles para probar los distintos flujos del sistema:\n\n- **Cliente:**  \n      \n    Permite crear, actualizar, eliminar y consultar registros de clientes.\n    \n- **Cuenta:**  \n      \n    Permite registrar nuevas cuentas bancarias asociadas a un cliente.\n    \n- **Movimiento bancario:**  \n      \n    Permite registrar movimientos como depósitos y retiros vinculados a una cuenta específica.\n    \n\nEstos endpoints cubren los flujos principales de creación, actualización y eliminación de datos, así como la gestión de operaciones bancarias básicas.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "37858519"
+	},
+	"item": [
+		{
+			"name": "1-Crear-Cliente-Persona/clientes",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"contraseña\": \"19988\",\r\n    \"estado\": true, // default\r\n    \"persona\": {\r\n        \"nombre\": \"Don pepe\",\r\n        \"genero\": \"M\", // M-Masculino F-Femenino.\r\n        \"edad\": 45,\r\n        \"identificacion\": \"2300071582\", // DNI\r\n        \"direccion\": \"sector carcelen\",\r\n        \"telefono\": \"0999390284\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8081/api/clientes",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"clientes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2-Crear-Cuenta-Cliente-Persona/cuentas",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"numeroCuenta\": \"199824000\",\r\n    \"tipoCuenta\": \"Ahorro\",  // Corriente o Ahorro\r\n    \"saldoInicial\": 650.00,\r\n    \"estado\": true, //Default\r\n    \"clienteId\": 1 // Lo sacamos de la BD tabla Cliente o  de la respuesta de haber creado un Cliente.\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8082/api/cuentas",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"api",
+						"cuentas"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3-Registrar-Deposito-Cuenta",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8082/api/movimientos?numeroCuenta=199824000&tipoMovimiento=Deposito&valor=50.00",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"api",
+						"movimientos"
+					],
+					"query": [
+						{
+							"key": "numeroCuenta",
+							"value": "199824000",
+							"description": "Numero de Cuenta."
+						},
+						{
+							"key": "tipoMovimiento",
+							"value": "Deposito",
+							"description": "Deposito  --  Solo podemos hacer Depositos."
+						},
+						{
+							"key": "valor",
+							"value": "50.00",
+							"description": "Cantidad que vamos a depositar a nuestra cuenta."
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4-Registrar-Retiro-Cuenta",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "localhost:8082/api/movimientos?numeroCuenta=199824000&tipoMovimiento=Retiro&valor=-600.00",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"api",
+						"movimientos"
+					],
+					"query": [
+						{
+							"key": "numeroCuenta",
+							"value": "199824000",
+							"description": "Nuestro Numero de cuenta."
+						},
+						{
+							"key": "tipoMovimiento",
+							"value": "Retiro",
+							"description": "Retiro  Solo retiro."
+						},
+						{
+							"key": "valor",
+							"value": "-600.00",
+							"description": "Cantidad a retirar."
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5-Listar-Movimientos-Cuenta",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:8082/api/movimientos?numeroCuenta=199824000",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"api",
+						"movimientos"
+					],
+					"query": [
+						{
+							"key": "numeroCuenta",
+							"value": "199824000",
+							"description": "Nuestro Numero de cuenta, para Ver Movientos Depositos y Retiros."
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6-Generar-Reporte-Cliente-Rango-Fecha-Cliente",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:8082/api/reportes?clienteId=1&fechaInicio=2025-08-01&fechaFin=2025-08-02",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"api",
+						"reportes"
+					],
+					"query": [
+						{
+							"key": "clienteId",
+							"value": "1",
+							"description": "ClienteID que se muestra en Client-Persona en la tabal Cliente."
+						},
+						{
+							"key": "fechaInicio",
+							"value": "2025-08-01",
+							"description": "Fecha  desde."
+						},
+						{
+							"key": "fechaFin",
+							"value": "2025-08-02",
+							"description": "Fecha Hasta."
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "1.1-Actualiza-información-Cliente-Persona",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"contraseña\": \"9981\",\r\n    \"estado\": true, //default\r\n    \"persona\": {\r\n        \"nombre\": \"Don pepe\",\r\n        \"genero\": \"M\",\r\n        \"edad\": 65,\r\n        \"identificacion\": \"2300071582\",\r\n        \"direccion\": \"Direccion actualizada\",\r\n        \"telefono\": \"0999390285\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/clientes/4",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"clientes",
+						"4"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "1.1.1-Elimina-Cliente-por-ID",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/clientes/4",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"clientes",
+						"4"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

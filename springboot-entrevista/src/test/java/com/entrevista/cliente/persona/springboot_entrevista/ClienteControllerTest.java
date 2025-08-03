@@ -1,0 +1,73 @@
+package com.entrevista.cliente.persona.springboot_entrevista;
+
+import com.entrevista.cliente.persona.springboot_entrevista.controller.ClienteController;
+import com.entrevista.cliente.persona.springboot_entrevista.entity.Cliente;
+import com.entrevista.cliente.persona.springboot_entrevista.repository.PersonaRepository;
+import com.entrevista.cliente.persona.springboot_entrevista.service.ClienteService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Arrays;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(ClienteController.class)
+public class ClienteControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private ClienteService clienteService;
+
+    @MockBean
+    private PersonaRepository personaRepository; // agregado para evitar el error de cotexto
+
+    @Test
+    public void testCrearCliente() throws Exception {
+        Cliente cliente = new Cliente();
+        cliente.setClienteid(1L);
+        cliente.setContraseña("1234");
+        cliente.setEstado(true);
+
+        Mockito.when(clienteService.crearCliente(Mockito.any(Cliente.class))).thenReturn(cliente);
+
+        mockMvc.perform(post("/api/clientes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(cliente)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clienteid").value(1L))
+                .andExpect(jsonPath("$.contraseña").value("1234"))
+                .andExpect(jsonPath("$.estado").value(true));
+    }
+
+    @Test
+    public void testListarClientes() throws Exception {
+        Cliente cliente1 = new Cliente();
+        cliente1.setClienteid(1L);
+        cliente1.setContraseña("1234");
+        cliente1.setEstado(true);
+
+        Cliente cliente2 = new Cliente();
+        cliente2.setClienteid(2L);
+        cliente2.setContraseña("5678");
+        cliente2.setEstado(true);
+
+        Mockito.when(clienteService.listarClientes()).thenReturn(Arrays.asList(cliente1, cliente2));
+
+        mockMvc.perform(get("/api/clientes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size()").value(2));
+    }
+}
